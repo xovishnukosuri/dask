@@ -68,6 +68,8 @@ def try_loc(df, iindexer, cindexer=None):
     try:
         return loc(df, iindexer, cindexer)
     except KeyError:
+        if cindexer is None:
+            return df.head(0)
         return df.head(0).loc[:, cindexer]
 
 
