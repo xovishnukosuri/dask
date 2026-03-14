@@ -1713,8 +1713,14 @@ def setitem_array(out_name, array, indices, value):
         indices, array_shape
     )
 
-    # Empty slices can only be assigned size 1 values
-    if 0 in implied_shape and value_shape and max(value_shape) > 1:
+    # Empty slices can only be assigned size 1 or empty values.
+    # An empty value (total size 0) is always compatible with an empty slice.
+    if (
+        0 in implied_shape
+        and value_shape
+        and np.prod(value_shape) != 0
+        and max(value_shape) > 1
+    ):
         raise ValueError(
             f"shape mismatch: value array of shape {value_shape} "
             "could not be broadcast to indexing result "

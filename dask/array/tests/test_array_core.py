@@ -4642,6 +4642,26 @@ def test_setitem_errs():
         x[:, 1] = -np.inf
 
 
+def test_setitem_size_zero():
+    # Assigning an empty array into an empty slice should work, matching numpy.
+    # https://github.com/dask/dask/issues/11800
+    a = da.zeros((0, 2))
+    b = da.ones((0, 2))
+    a[:, :] = b
+    assert_eq(a, np.zeros((0, 2)))
+
+    # 1-D empty into empty also works.
+    a2 = da.zeros((0,))
+    a2[:] = da.ones((0,))
+    assert_eq(a2, np.zeros((0,)))
+
+    # A non-empty value (more than 1 element in the empty dim)
+    # into an empty slice should raise.
+    a3 = da.zeros((4, 2), chunks=(2, 2))
+    with pytest.raises(ValueError):
+        a3[0:0, :] = da.ones((3, 2))
+
+
 @pytest.mark.parametrize("idx_namespace", [np, da])
 def test_setitem_bool_index_errs(idx_namespace):
     x = da.ones((3, 4), chunks=(2, 2))
